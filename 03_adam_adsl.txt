@@ -1,0 +1,362 @@
+NOTE: PROCEDURE PRINTTO used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+1106  %include;
+ERROR: Incorrect %INCLUDE statement will not be executed. There is a syntax error.
+1107  
+1108  /*******************************************************************************
+1109  * Program Name : 03_adam_adsl.sas
+1110  * Purpose      : ADSL
+1111  * Author       : Chun-Ju (Ruby) Yang
+1112  * Date         : 2026-12-21
+1113  * Input        : SDTM.DM, SDTM.SUPPDM, SDTM.XP
+1114  * Output       : ADaM.ADSL
+1115  *******************************************************************************/
+1116  
+1117  libname SDTM "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\SDTM";
+NOTE: Libref SDTM was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\SDTM
+1118  libname ADAM "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\ADaM";
+NOTE: Libref ADAM was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\ADaM
+1119  libname QC "C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial programmer\Practice\ADaM"
+1119! ;
+NOTE: Libref QC was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial 
+      programmer\Practice\ADaM
+1120  
+1121  %let file=C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\ADAM_variables.xlsx;
+1122  %let sheet=VARIABLE_METADATA;
+1123  %let datatype=xlsx;
+1124  
+1125  
+1126  /*ADAM: empty dataset*/
+1127  %macro make_empty_dataset(dataset);
+1128  
+1129      proc import datafile="&file" out=_temp dbms=&datatype replace;
+1130      sheet="&sheet";
+1131      run;
+1132  
+1133      proc sort data=_temp;
+1134      where domain = "&dataset";
+1135      by varnum;
+1136      run;
+1137  
+1138      %global &dataset.allvariables;/*list of variables*/
+1139      data _null_;
+1140      set _temp nobs=nobs end=eof;/*nobs: number of variables; eof: last row -> eof=1*/
+1141  
+1142       if _n_=1 then
+1143          call symput("vars", compress(put(nobs,3.)));
+1144          call symputx('var'    || compress(put(_n_, 3.)), variable);
+1145          call symputx('label'  || compress(put(_n_, 3.)), label);
+1146          call symputx('length' || compress(put(_n_, 3.)), put(length, 3.));
+1147  
+1148          if upcase(type) in ("INTEGER", "FLOAT") then call symputx('type' || compress(put(_n_,
+1148! 3.)), "");
+1149          else if upcase(type) in ("TEXT", "DATE", "DATETIME", "TIME") then call symputx('type'
+1149! || compress(put(_n_, 3.)), "$");
+1150          else put "ERR" "OR: not using a valid ODM type.  " type=;
+1151  
+1152          length allvariables $ 32767;
+1153          retain allvariables;
+1154          allvariables = compress(allvariables) || "|" || left(variable);
+1155          if eof then call symputx(upcase(compress("&dataset" || 'ALLVARIABLES')),
+1155! left(trim(translate(allvariables," ","|"))));
+1156      run;
+1157  
+1158      data EMPTY_&dataset;
+1159          %do i=1 %to &vars;
+1160             attrib &&var&i label="&&label&i"  %if "&&length&i" ne "" %then
+1160! length=&&type&i.&&length&i... ;
+1161             ;
+1162             %if &&type&i=$ %then retain &&var&i '';
+1163             %else retain &&var&i .;
+1164             ;
+1165          %end;
+1166          if 0;
+1167      run;
+1168  
+1169  %mend make_empty_dataset;
+1170  
+1171  /********************************************************ADaM:
+1171! ADSL**************************************************************************************/
+1172  %make_empty_dataset(ADSL);
+
+NOTE:    Variable Name Change.  Fixed Values -> Fixed_Values                    
+NOTE: One or more variables were converted because the data type is not supported by the V9 engine. 
+      For more details, run with options MSGLEVEL=I.
+NOTE: The import data set has 106 observations and 18 variables.
+NOTE: WORK._TEMP data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+
+NOTE: There were 27 observations read from the data set WORK._TEMP.
+      WHERE domain='ADSL';
+NOTE: The data set WORK._TEMP has 27 observations and 18 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+
+NOTE: There were 27 observations read from the data set WORK._TEMP.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE: The data set WORK.EMPTY_ADSL has 0 observations and 27 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+1173  
+1174  data suppdm;
+1175  set sdtm.suppdm;
+1176  run;
+
+NOTE: There were 66 observations read from the data set SDTM.SUPPDM.
+NOTE: The data set WORK.SUPPDM has 66 observations and 10 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+1177  
+1178  proc transpose data=work.suppdm out=adsl_suppdm (drop= _:);
+1179  by USUBJID;
+1180  var QVAL;
+1181  id QNAM;
+1182  idlabel QLABEL;
+1183  run;
+
+NOTE: There were 66 observations read from the data set WORK.SUPPDM.
+NOTE: The data set WORK.ADSL_SUPPDM has 60 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+1184  
+1185  data xp;
+1186  set sdtm.xp;
+1187  run;
+
+NOTE: There were 180 observations read from the data set SDTM.XP.
+NOTE: The data set WORK.XP has 180 observations and 15 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+1188  
+1189  proc transpose data=xp out=xp_trans (drop= _:);
+1190  by USUBJID;
+1191  var XPSTRESN;
+1192  id VISIT;
+1193  idlabel VISIT;
+1194  run;
+
+NOTE: There were 180 observations read from the data set WORK.XP.
+NOTE: The data set WORK.XP_TRANS has 60 observations and 4 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+1195  
+1196  data xp_1;
+1197  set xp_trans;
+1198  if ^missing(Month_6) and ^missing(Baseline) then chg=Month_6-Baseline;
+1199  else chg=.;
+1200  
+1201  if ^missing(chg) and chg<=-2 then resp_eff_fl="Y";
+1202  else if missing(chg) then resp_eff_fl="";
+1203  else resp_eff_fl="N";
+1204  run;
+
+NOTE: There were 60 observations read from the data set WORK.XP_TRANS.
+NOTE: The data set WORK.XP_1 has 60 observations and 6 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+1205  
+1206  proc sql;
+1207  select distinct arm from sdtm.dm;
+1207!                                  quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+1208  
+1209  proc sql;
+1210  create table adsl_1 as
+1211  select a.STUDYID, a.USUBJID, a.SUBJID, a.SITEID, a.COUNTRY, input(a.BRTHDTC, yymmdd10.) as
+1211! BRTHDT,
+1212  a.AGE, a.AGEU,
+1213      case
+1214          when a.AGE < 55 then "<55 Years"
+1215          when a.AGE >= 55 then ">=55 Years"
+1216          else ""
+1217      end as AGEGR1,
+1218      case
+1219          when a.AGE < 55 then 1
+1220          when a.AGE >= 55 then 2
+1221          else .
+1222      end as AGEGR1N,
+1223  a.SEX, a.RACE,
+1224  a.ARM, a.ARM as TRT01P, a.ARM as TRT01A,
+1225      case
+1226          when a.ARM="Placebo" then 0
+1227          when a.ARM="Analgezia HCL 30 mg" then 1
+1228          else .
+1229      end as TRT01PN,
+1230      case
+1231          when a.ARM="Placebo" then 0
+1232          when a.ARM="Analgezia HCL 30 mg" then 1
+1233          else .
+1234      end as TRT01AN,
+1235  b.ORACE as RACEOTH, input(b.RANDDTC, yymmdd10.) as RANDDT,
+1236      case
+1237          when ^missing(calculated RANDDT) then "Y"
+1238          else "N"
+1239      end as ITTFL,
+1240      case
+1241          when ^missing(calculated RANDDT) then "Y"
+1242          else "N"
+1243      end as RANDFL,
+1244  a.RFSTDTC, a.RFXSTDTC, a.RFXENDTC, a.RFPENDTC, c.resp_eff_fl as RESPFL
+1245  from sdtm.dm as a left join adsl_suppdm as b on a.USUBJID=b.USUBJID
+1246   left join xp_1 as c on a.USUBJID=c.USUBJID;
+NOTE: Table WORK.ADSL_1 created, with 60 rows and 26 columns.
+
+1247  quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+1248  
+1249  data adsl_2 (keep= &ADSLallvariables);
+1250  set empty_adsl adsl_1;
+1251  format BRTHDT RANDDT TRTSDT TRTEDT yymmdd10.;
+1252  
+1253  /*TRTSDT TRTSDTF*/
+1254  if length(RFXSTDTC)=10 then TRTSDT=input(RFXSTDTC, yymmdd10.);
+1255  else if 7<=length(RFXSTDTC)<10 then do;
+1256      TRTSDT=input(RFSTDTC, yymmdd10.);
+1257      TRTSDTF="D";
+1258  end;
+1259  else if length(RFXSTDTC)<=5 then do;
+1260      TRTSDT=input(RFSTDTC, yymmdd10.);
+1261      TRTSDTF="M";
+1262  end;
+1263  
+1264  /*TRTEDT TRTEDTF*/
+1265  if length(RFXENDTC)=10 then TRTEDT=input(RFXENDTC, yymmdd10.);
+1266  else if 7<=length(RFXENDTC)<10 then do;
+1267      TRTEDT=input(RFPENDTC, yymmdd10.);
+1268      TRTEDTF="D";
+1269  end;
+1270  else if length(RFXENDTC)<=5then do;
+1271      TRTEDT=input(RFPENDTC, yymmdd10.);
+1272      TRTEDTF="M";
+1273  end;
+1274  
+1275  /*SAFFL*/
+1276  if ^missing(TRTSDT) then SAFFL="Y";
+1277  else SAFFL="N";
+1278  run;
+
+WARNING: Multiple lengths were specified for the variable AGEU by input data set(s). This can cause 
+         truncation of data.
+WARNING: Multiple lengths were specified for the variable SEX by input data set(s). This can cause 
+         truncation of data.
+WARNING: Multiple lengths were specified for the variable RACE by input data set(s). This can cause 
+         truncation of data.
+WARNING: Multiple lengths were specified for the variable RACEOTH by input data set(s). This can 
+         cause truncation of data.
+NOTE: There were 0 observations read from the data set WORK.EMPTY_ADSL.
+NOTE: There were 60 observations read from the data set WORK.ADSL_1.
+NOTE: The data set WORK.ADSL_2 has 60 observations and 27 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+1279  
+1280  data adam.adsl;
+1281  set work.adsl_2;
+1282  run;
+
+NOTE: There were 60 observations read from the data set WORK.ADSL_2.
+NOTE: The data set ADAM.ADSL has 60 observations and 27 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+1283  
+1284  /****************PROC COMPARE: ADSL****************************************************/
+1285  proc sort data=qc.adsl out=work.adsl_qc;
+1286  by USUBJID;
+1287  run;
+
+NOTE: There were 60 observations read from the data set QC.ADSL.
+NOTE: The data set WORK.ADSL_QC has 60 observations and 27 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+1288  
+1289  proc sort data=adam.adsl out=adsl_base;
+1290  by USUBJID;
+1291  run;
+
+NOTE: There were 60 observations read from the data set ADAM.ADSL.
+NOTE: The data set WORK.ADSL_BASE has 60 observations and 27 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+1292  
+1293  ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_adsl.pdf"
+1293! style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_adsl.pdf", printer "PDF".
+1294  proc compare base=adsl_base compare=adsl_qc listall criterion=0.0001;
+1295  by USUBJID;
+1296  id USUBJID;
+1297  run;
+
+NOTE: There were 60 observations read from the data set WORK.ADSL_BASE.
+NOTE: There were 60 observations read from the data set WORK.ADSL_QC.
+NOTE: PROCEDURE COMPARE used (Total process time):
+      real time           0.17 秒
+      cpu time            0.17 秒
+      
+
+1298  ods pdf close;
+NOTE: ODS PDF printed 61 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\compare_adsl.pdf.
+1299  
+1300  ;
+1301  proc printto log=unclear;
+1302  run;
+
