@@ -1,6 +1,6 @@
 NOTE: PROCEDURE PRINTTO used (Total process time):
-      real time           0.01 秒
-      cpu time            0.00 秒
+      real time           0.00 秒
+      cpu time            0.01 秒
       
 
 3    %include;
@@ -94,7 +94,7 @@ NOTE: The import data set has 106 observations and 18 variables.
 NOTE: WORK._TEMP data set was successfully created.
 NOTE: PROCEDURE IMPORT used (Total process time):
       real time           0.03 秒
-      cpu time            0.01 秒
+      cpu time            0.03 秒
       
 
 
@@ -102,7 +102,7 @@ NOTE: There were 29 observations read from the data set WORK._TEMP.
       WHERE domain='ADAE';
 NOTE: The data set WORK._TEMP has 29 observations and 18 variables.
 NOTE: PROCEDURE SORT used (Total process time):
-      real time           0.01 秒
+      real time           0.00 秒
       cpu time            0.00 秒
       
 
@@ -117,7 +117,7 @@ NOTE: DATA 陳述式 used (Total process time):
 NOTE: The data set WORK.EMPTY_ADAE has 0 observations and 29 variables.
 NOTE: DATA 陳述式 used (Total process time):
       real time           0.01 秒
-      cpu time            0.00 秒
+      cpu time            0.01 秒
       
 
 70   proc sql;
@@ -125,8 +125,8 @@ NOTE: DATA 陳述式 used (Total process time):
 NOTE: Writing HTML Body file: sashtml.htm
 71 !                                    quit;
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.56 秒
-      cpu time            0.29 秒
+      real time           0.52 秒
+      cpu time            0.31 秒
       
 
 72   proc sql;
@@ -134,7 +134,7 @@ NOTE: PROCEDURE SQL used (Total process time):
 73 !                                    quit;
 NOTE: PROCEDURE SQL used (Total process time):
       real time           0.01 秒
-      cpu time            0.01 秒
+      cpu time            0.00 秒
       
 
 74   
@@ -150,7 +150,7 @@ NOTE: Informat RELGR1N has been output.
 
 NOTE: PROCEDURE FORMAT used (Total process time):
       real time           0.01 秒
-      cpu time            0.03 秒
+      cpu time            0.01 秒
       
 
 81   
@@ -197,8 +197,8 @@ NOTE: Table WORK.ADAE_1 created, with 40 rows and 26 columns.
 
 113  quit;
 NOTE: PROCEDURE SQL used (Total process time):
-      real time           0.05 秒
-      cpu time            0.04 秒
+      real time           0.04 秒
+      cpu time            0.03 秒
       
 
 114  
@@ -219,7 +219,7 @@ NOTE: There were 40 observations read from the data set WORK.ADAE_1.
 NOTE: The data set WORK.ADAE_2 has 40 observations and 29 variables.
 NOTE: DATA 陳述式 used (Total process time):
       real time           0.00 秒
-      cpu time            0.01 秒
+      cpu time            0.00 秒
       
 
 124  
@@ -230,8 +230,8 @@ NOTE: DATA 陳述式 used (Total process time):
 NOTE: There were 40 observations read from the data set WORK.ADAE_2.
 NOTE: The data set ADAM.ADAE has 40 observations and 29 variables.
 NOTE: DATA 陳述式 used (Total process time):
-      real time           0.01 秒
-      cpu time            0.01 秒
+      real time           0.00 秒
+      cpu time            0.00 秒
       
 
 128  
@@ -244,8 +244,8 @@ NOTE: DATA 陳述式 used (Total process time):
 NOTE: There were 40 observations read from the data set QC.ADAE.
 NOTE: The data set WORK.ADAE_QC has 40 observations and 29 variables.
 NOTE: PROCEDURE SORT used (Total process time):
-      real time           0.00 秒
-      cpu time            0.00 秒
+      real time           0.01 秒
+      cpu time            0.01 秒
       
 
 133  
@@ -276,8 +276,8 @@ WARNING 1-322: Assuming the symbol CRITERION was misspelled as criteriion.
 NOTE: There were 40 observations read from the data set WORK.ADAE_BASE.
 NOTE: There were 40 observations read from the data set WORK.ADAE_QC.
 NOTE: PROCEDURE COMPARE used (Total process time):
-      real time           0.13 秒
-      cpu time            0.11 秒
+      real time           0.14 秒
+      cpu time            0.14 秒
       
 
 143  ods pdf close;
