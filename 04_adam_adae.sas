@@ -4,7 +4,7 @@ run;
 
 /*******************************************************************************
 * Program Name : 04_adam_adae.sas
-* Purpose      : ADSL
+* Purpose      : ADAE
 * Author       : Chun-Ju (Ruby) Yang
 * Date         : 2026-12-28
 * Input        : ADaM.ADSL, SDTM.AE
