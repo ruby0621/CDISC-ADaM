@@ -1,0 +1,290 @@
+NOTE: PROCEDURE PRINTTO used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+3    %include;
+ERROR: Incorrect %INCLUDE statement will not be executed. There is a syntax error.
+4    
+5    /*******************************************************************************
+6    * Program Name : 04_adam_adae.sas
+7    * Purpose      : ADAE
+8    * Author       : Chun-Ju (Ruby) Yang
+9    * Date         : 2026-12-28
+10   * Input        : ADaM.ADSL, SDTM.AE
+11   * Output       : ADaM.ADAE
+12   *******************************************************************************/
+13   
+14   libname SDTM "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\SDTM";
+NOTE: Libref SDTM was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\SDTM
+15   libname ADAM "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\ADaM";
+NOTE: Libref ADAM was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\ADaM
+16   libname QC "C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial programmer\Practice\ADaM";
+NOTE: Libref QC was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: C:\Users\楊淳茹\OneDrive\桌面\Coursera\SAS clinical trial 
+      programmer\Practice\ADaM
+17   
+18   %let file=C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\ADAM_variables.xlsx;
+19   %let sheet=VARIABLE_METADATA;
+20   %let datatype=xlsx;
+21   
+22   
+23   /*ADAM: empty dataset*/
+24   %macro make_empty_dataset(dataset);
+25   
+26       proc import datafile="&file" out=_temp dbms=&datatype replace;
+27       sheet="&sheet";
+28       run;
+29   
+30       proc sort data=_temp;
+31       where domain = "&dataset";
+32       by varnum;
+33       run;
+34   
+35       %global &dataset.allvariables;/*list of variables*/
+36       data _null_;
+37       set _temp nobs=nobs end=eof;/*nobs: number of variables; eof: last row -> eof=1*/
+38   
+39        if _n_=1 then
+40           call symput("vars", compress(put(nobs,3.)));
+41           call symputx('var'    || compress(put(_n_, 3.)), variable);
+42           call symputx('label'  || compress(put(_n_, 3.)), label);
+43           call symputx('length' || compress(put(_n_, 3.)), put(length, 3.));
+44   
+45           if upcase(type) in ("INTEGER", "FLOAT") then call symputx('type' || compress(put(_n_,
+45 ! 3.)), "");
+46           else if upcase(type) in ("TEXT", "DATE", "DATETIME", "TIME") then call symputx('type' ||
+46 !  compress(put(_n_, 3.)), "$");
+47           else put "ERR" "OR: not using a valid ODM type.  " type=;
+48   
+49           length allvariables $ 32767;
+50           retain allvariables;
+51           allvariables = compress(allvariables) || "|" || left(variable);
+52           if eof then call symputx(upcase(compress("&dataset" || 'ALLVARIABLES')),
+52 ! left(trim(translate(allvariables," ","|"))));
+53       run;
+54   
+55       data EMPTY_&dataset;
+56           %do i=1 %to &vars;
+57              attrib &&var&i label="&&label&i"  %if "&&length&i" ne "" %then
+57 ! length=&&type&i.&&length&i... ;
+58              ;
+59              %if &&type&i=$ %then retain &&var&i '';
+60              %else retain &&var&i .;
+61              ;
+62           %end;
+63           if 0;
+64       run;
+65   
+66   %mend make_empty_dataset;
+67   
+68   /********************************************************ADaM:
+68 ! ADSL**************************************************************************************/
+69   %make_empty_dataset(ADAE);
+
+NOTE:    Variable Name Change.  Fixed Values -> Fixed_Values                    
+NOTE: One or more variables were converted because the data type is not supported by the V9 engine. 
+      For more details, run with options MSGLEVEL=I.
+NOTE: The import data set has 106 observations and 18 variables.
+NOTE: WORK._TEMP data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.03 秒
+      cpu time            0.01 秒
+      
+
+
+NOTE: There were 29 observations read from the data set WORK._TEMP.
+      WHERE domain='ADAE';
+NOTE: The data set WORK._TEMP has 29 observations and 18 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE: There were 29 observations read from the data set WORK._TEMP.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+
+NOTE: The data set WORK.EMPTY_ADAE has 0 observations and 29 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.00 秒
+      
+
+70   proc sql;
+71   select distinct aesev from sdtm.ae;
+NOTE: Writing HTML Body file: sashtml.htm
+71 !                                    quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.56 秒
+      cpu time            0.29 秒
+      
+
+72   proc sql;
+73   select distinct aerel from sdtm.ae;
+73 !                                    quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+74   
+75   proc format;
+76   invalue AESEVN "MILD"=1 "MODERATE"=2 "SEVERE"=3;
+NOTE: Informat AESEVN has been output.
+77   invalue AERELN "NOT RELATED"=0 "POSSIBLY RELATED"=1 "PROBABLY RELATED"=2;
+NOTE: Informat AERELN has been output.
+78   invalue RELGR1N "NOT RELATED"=0 "RELATED"=1;
+NOTE: Informat RELGR1N has been output.
+79   
+80   run;
+
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.01 秒
+      cpu time            0.03 秒
+      
+
+81   
+82   proc sql;
+83   create table adae_1 as select
+84   a.STUDYID, a.USUBJID, a.SITEID, a.COUNTRY, b.AESEQ, a.AGE, a.AGEGR1N, a.AGEGR1, a.SEX,
+85   a.TRT01AN as TRTAN,
+86   a.TRT01A as TRTA,
+87   b.AETERM, b.AEDECOD, b.AEBODSYS,
+88       case
+89           when ^missing(b.AESTDTC) then mdy(input(substr(b.AESTDTC, 6, 2), 2.),
+89 ! input(substr(b.AESTDTC, 9, 2), 2.), input(substr(b.AESTDTC, 1, 4), 4.))
+90       end as ASTDT format=yymmdd10.,
+91       case
+92           when ^missing(b.AEENDTC) then mdy(input(substr(b.AEENDTC, 6, 2), 2.),
+92 ! input(substr(b.AEENDTC, 9, 2), 2.), input(substr(b.AEENDTC, 1, 4), 4.))
+93       end as AENDT format=yymmdd10.,
+94   
+95   calculated ASTDT - a.TRTSDT +1 as ASTDY,
+96   calculated AENDT - a.TRTEDT +1 as AENDY,
+97   b.AESEV,
+98   b.AESER, b.AEACN, b.AEREL,
+99       case
+100          when  index(b.AEDECOD, "PAIN") or index(b.AEDECOD, "ACME") then "PAIN EVENT"
+101      end as CQ01NAM,
+102      case
+103          when b.AEREL="NOT RELATED" then "NOT RELATED"
+104          else "RELATED"
+105      end as RELGR1,
+106      case
+107          when a.TRTSDT <= calculated ASTDT <= a.TRTEDT then "Y"
+108          else "N"
+109      end as TRTEMFL,
+110  a.SAFFL
+111  from adam.adsl as a right join sdtm.ae as b on a.USUBJID=b.USUBJID
+112  order by USUBJID, AESEQ;
+NOTE: A CASE expression has no ELSE clause. Cases not accounted for by the WHEN clauses will result 
+      in a missing value for the CASE expression.
+NOTE: A CASE expression has no ELSE clause. Cases not accounted for by the WHEN clauses will result 
+      in a missing value for the CASE expression.
+NOTE: A CASE expression has no ELSE clause. Cases not accounted for by the WHEN clauses will result 
+      in a missing value for the CASE expression.
+NOTE: Table WORK.ADAE_1 created, with 40 rows and 26 columns.
+
+113  quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.05 秒
+      cpu time            0.04 秒
+      
+
+114  
+115  /*AESEVN AERELN RELGR1N*/
+116  data adae_2 (keep= &ADAEallvariables);
+117  set empty_adae adae_1;
+118  format ASTDT AENDT yymmdd10.;
+119  
+120  AESEVN=input(AESEV, AESEVN.);
+121  AERELN=input(AEREL, AERELN.);
+122  RELGR1N=input(RELGR1,  RELGR1N.);
+123  run;
+
+WARNING: Multiple lengths were specified for the variable AGEGR1 by input data set(s). This can 
+         cause truncation of data.
+NOTE: There were 0 observations read from the data set WORK.EMPTY_ADAE.
+NOTE: There were 40 observations read from the data set WORK.ADAE_1.
+NOTE: The data set WORK.ADAE_2 has 40 observations and 29 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.00 秒
+      cpu time            0.01 秒
+      
+
+124  
+125  data adam.adae;
+126  set work.adae_2;
+127  run;
+
+NOTE: There were 40 observations read from the data set WORK.ADAE_2.
+NOTE: The data set ADAM.ADAE has 40 observations and 29 variables.
+NOTE: DATA 陳述式 used (Total process time):
+      real time           0.01 秒
+      cpu time            0.01 秒
+      
+
+128  
+129  /******************PROC COMPARE:
+129! ADAE******************************************************************************/
+130  proc sort data=qc.adae out=adae_qc;
+131  by USUBJID AESEQ;
+132  run;
+
+NOTE: There were 40 observations read from the data set QC.ADAE.
+NOTE: The data set WORK.ADAE_QC has 40 observations and 29 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+133  
+134  proc sort data=adam.adae out=adae_base;
+135  by USUBJID AESEQ;
+136  run;
+
+NOTE: There were 40 observations read from the data set ADAM.ADAE.
+NOTE: The data set WORK.ADAE_BASE has 40 observations and 29 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 秒
+      cpu time            0.00 秒
+      
+
+137  
+138  ods pdf file="C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_adae.pdf"
+138! style=sapphire;
+NOTE: Writing ODS PDF output to DISK destination 
+      "C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 專案\CDISC\compare_adae.pdf", printer "PDF".
+139  proc compare base=adae_base compare=adae_qc listall criteriion=0.0001;
+                                                         ----------
+                                                         1
+WARNING 1-322: Assuming the symbol CRITERION was misspelled as criteriion.
+140  by USUBJID AESEQ;
+141  id USUBJID;
+142  run;
+
+NOTE: There were 40 observations read from the data set WORK.ADAE_BASE.
+NOTE: There were 40 observations read from the data set WORK.ADAE_QC.
+NOTE: PROCEDURE COMPARE used (Total process time):
+      real time           0.13 秒
+      cpu time            0.11 秒
+      
+
+143  ods pdf close;
+NOTE: ODS PDF printed 41 pages to C:\Users\楊淳茹\OneDrive\桌面\Resume\Linkedin 
+      專案\CDISC\compare_adae.pdf.
+144  
+145  ;
+146  proc printto log=unclear;
+147  run;
+
